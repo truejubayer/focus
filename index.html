@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d16">
+  <title>FOCUS — Stay on Track</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d16;
+      --panel: rgba(19, 27, 43, .78);
+      --text: #edf2ff;
+      --muted: #8d9bb5;
+      --accent: #8ee3cf;
+      --line: rgba(163, 184, 216, .13);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 18px 34px;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(54, 94, 130, .20), transparent 42%),
+        radial-gradient(ellipse at 90% 80%, rgba(33, 113, 103, .12), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex; justify-content: center;
+    }
+    .page { width: min(760px, 100%); }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 34px; }
+    .brand { font-size: 12px; letter-spacing: .24em; font-weight: 800; color: var(--accent); }
+    .status { color: var(--muted); font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
+    .clock-wrap { text-align: center; margin: 12px 0 34px; }
+    .clock-label { color: var(--muted); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
+    #clock { font-size: clamp(48px, 13vw, 82px); line-height: 1.12; font-weight: 650; letter-spacing: -.055em; font-variant-numeric: tabular-nums; margin-top: 8px; }
+    .clock-date { color: var(--muted); font-size: 13px; margin-top: 9px; }
+    .intro { text-align: center; margin-bottom: 20px; }
+    h1 { font-size: clamp(23px, 5vw, 32px); margin: 0 0 8px; letter-spacing: -.035em; }
+    .subtitle { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; }
+    .list { display: grid; gap: 11px; margin-top: 24px; }
+    .item {
+      display: flex; align-items: center; gap: 15px; min-height: 68px;
+      padding: 15px 18px; border: 1px solid var(--line); border-radius: 15px;
+      background: var(--panel); box-shadow: 0 8px 28px rgba(0,0,0,.10);
+      backdrop-filter: blur(12px);
+    }
+    .number { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .08em; width: 24px; flex: 0 0 24px; }
+    .item-text { font-size: clamp(17px, 4.5vw, 22px); line-height: 1.35; font-weight: 560; letter-spacing: -.02em; }
+    .reminder {
+      margin: 26px 0 0; text-align: center; padding: 21px 14px;
+      border-top: 1px solid var(--line);
+    }
+    .quote { font-size: clamp(20px, 5vw, 27px); font-weight: 850; letter-spacing: .09em; color: var(--accent); }
+    .quote-note { color: var(--muted); font-size: 12px; margin-top: 8px; letter-spacing: .04em; }
+    footer { text-align: center; color: #65728a; font-size: 11px; margin-top: 18px; letter-spacing: .05em; }
+    /* A short, gentle reset animation. It never blocks the page. */
+    .moment {
+      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
+      padding: 24px; background: rgba(5, 9, 16, .88); backdrop-filter: blur(8px);
+      opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s;
+    }
+    .moment.show { opacity: 1; visibility: visible; }
+    .moment-card { width: min(420px, 100%); text-align: center; }
+    .orbit {
+      width: 112px; height: 112px; margin: 0 auto 24px; border-radius: 50%;
+      border: 1px solid rgba(142,227,207,.25); position: relative;
+      animation: breathe 3s ease-in-out infinite;
+      box-shadow: 0 0 38px rgba(142,227,207,.12), inset 0 0 30px rgba(142,227,207,.08);
+    }
+    .orbit::before, .orbit::after {
+      content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(142,227,207,.5);
+      inset: 15px; animation: rotate 5s linear infinite;
+    }
+    .orbit::after { inset: 31px; border-color: rgba(142,227,207,.8); animation-direction: reverse; }
+    .spark { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); top: 8px; left: 52px; box-shadow: 0 0 15px var(--accent); }
+    @keyframes breathe { 50% { transform: scale(1.08); box-shadow: 0 0 55px rgba(142,227,207,.2), inset 0 0 36px rgba(142,227,207,.12); } }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    .moment-kicker { color: var(--accent); text-transform: uppercase; letter-spacing: .2em; font-size: 10px; font-weight: 800; }
+    .moment-quote { font-size: clamp(22px, 6vw, 30px); font-weight: 700; line-height: 1.25; margin: 12px 0 8px; }
+    .moment-sub { color: var(--muted); font-size: 13px; }
+    .dismiss { margin-top: 22px; background: transparent; border: 1px solid rgba(142,227,207,.45); color: var(--accent); border-radius: 999px; padding: 10px 18px; font: inherit; font-size: 12px; cursor: pointer; }
+    /* Compact phone layout: keep the whole dashboard visible without scrolling. */
+    @media (max-width: 619px) {
+      body { min-height: 100svh; height: 100svh; overflow: hidden; padding: 12px 12px 10px; }
+      .page { width: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
+      header { margin: 0; min-height: 20px; }
+      .brand { font-size: 10px; }
+      .status { font-size: 9px; }
+      .clock-wrap { margin: 2px 0 3px; }
+      .clock-label { font-size: 9px; }
+      #clock { font-size: clamp(42px, 12vw, 58px); margin-top: 2px; }
+      .clock-date { font-size: 10px; margin-top: 2px; }
+      .intro { margin: 2px 0 0; }
+      h1 { font-size: clamp(19px, 5.5vw, 24px); margin-bottom: 3px; }
+      .subtitle { font-size: 11px; line-height: 1.35; }
+      .list { grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px; }
+      .item { min-height: 0; padding: 9px 8px; gap: 7px; border-radius: 11px; }
+      .number { width: 18px; flex-basis: 18px; font-size: 10px; }
+      .item-text { font-size: clamp(13px, 3.8vw, 15px); line-height: 1.22; }
+      .reminder { margin: 4px 0 0; padding: 9px 5px 4px; }
+      .quote { font-size: clamp(17px, 5vw, 21px); }
+      .quote-note { font-size: 10px; margin-top: 3px; }
+      footer { font-size: 9px; margin-top: 0; }
+    }
+    @media (max-width: 340px) {
+      body { padding-left: 9px; padding-right: 9px; }
+      .item { padding: 8px 6px; gap: 5px; }
+      .item-text { font-size: 12px; }
+      .number { width: 16px; flex-basis: 16px; }
+    }
+    @media (max-height: 700px) and (max-width: 619px) {
+      body { padding-top: 7px; padding-bottom: 6px; }
+      .list { gap: 5px; }
+      .item { padding-top: 7px; padding-bottom: 7px; }
+      .clock-wrap { margin: 0; }
+      #clock { font-size: 42px; }
+      .reminder { padding-top: 5px; }
+    }
+    @media (min-width: 620px) { body { padding-top: 38px; } .list { grid-template-columns: 1fr 1fr; } .item { min-height: 82px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand">FOCUS / MODE</div>
+      <div class="status">One task. Full attention.</div>
+    </header>
+
+    <section class="clock-wrap" aria-label="Current time">
+      <div class="clock-label">Your time, right now</div>
+      <div id="clock">--:--:-- --</div>
+      <div class="clock-date" id="date"></div>
+    </section>
+
+    <section class="intro">
+      <h1>Remember what steals your time.</h1>
+      <p class="subtitle">Notice the distraction. Let it pass. Return to the work in front of you.</p>
+    </section>
+
+    <section class="list" aria-label="My distractions">
+      <div class="item"><span class="number">01</span><span class="item-text">Facebook</span></div>
+      <div class="item"><span class="number">02</span><span class="item-text">Whatsapp chatting</span></div>
+      <div class="item"><span class="number">03</span><span class="item-text">Youtube Songs and other videos</span></div>
+      <div class="item"><span class="number">04</span><span class="item-text">Watching videos while eating.</span></div>
+      <div class="item"><span class="number">05</span><span class="item-text">Taking breaks.</span></div>
+      <div class="item"><span class="number">06</span><span class="item-text">Going outside.</span></div>
+    </section>
+
+    <section class="reminder">
+      <div class="quote">NO PAIN, NO GAIN</div>
+      <div class="quote-note">The future is built by what you do today.</div>
+    </section>
+    <footer>STAY CONSISTENT · KEEP YOUR PROMISE TO YOURSELF</footer>
+  </main>
+
+  <div class="moment" id="moment" aria-live="polite" aria-hidden="true">
+    <div class="moment-card">
+      <div class="orbit"><span class="spark"></span></div>
+      <div class="moment-kicker">A moment to reset</div>
+      <div class="moment-quote" id="momentQuote">Small steps. Every day.</div>
+      <div class="moment-sub">Take one calm breath, then return to your goal.</div>
+      <button class="dismiss" id="dismiss" type="button">Back to focus</button>
+    </div>
+  </div>
+
+  <script>
+    const clock = document.getElementById('clock');
+    const date = document.getElementById('date');
+
+    function updateClock() {
+      const now = new Date();
+      clock.textContent = now.toLocaleTimeString([], {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      });
+      date.textContent = now.toLocaleDateString([], {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // A gentle 7-second visual reset every 25 minutes.
+    const quotes = [
+      'Small steps. Every day.',
+      'Your effort is adding up.',
+      'Stay patient. Stay consistent.',
+      'Do the work. Trust the process.',
+      'One focused hour can change a lot.'
+    ];
+    const moment = document.getElementById('moment');
+    const momentQuote = document.getElementById('momentQuote');
+    const dismiss = document.getElementById('dismiss');
+    let quoteIndex = 0;
+    let hideTimer;
+
+    function showReset() {
+      momentQuote.textContent = quotes[quoteIndex % quotes.length];
+      quoteIndex++;
+      moment.classList.add('show');
+      moment.setAttribute('aria-hidden', 'false');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideReset, 7000);
+    }
+    function hideReset() {
+      moment.classList.remove('show');
+      moment.setAttribute('aria-hidden', 'true');
+      clearTimeout(hideTimer);
+    }
+    dismiss.addEventListener('click', hideReset);
+    moment.addEventListener('click', (event) => {
+      if (event.target === moment) hideReset();
+    });
+    setInterval(showReset, 25 * 60 * 1000);
+  </script>
+</body>
+</html>
