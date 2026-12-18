@@ -30,7 +30,8 @@
     .page { width: min(760px, 100%); }
     header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 34px; }
     .brand { font-size: 12px; letter-spacing: .24em; font-weight: 800; color: var(--accent); }
-    .status { color: var(--muted); font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
+    .fullscreen-btn { border: 1px solid var(--line); background: rgba(19,27,43,.72); color: var(--muted); border-radius: 9px; padding: 7px 10px; font: inherit; font-size: 11px; cursor: pointer; }
+    .fullscreen-btn:active { color: var(--accent); border-color: rgba(142,227,207,.5); }
     .clock-wrap { text-align: center; margin: 12px 0 34px; }
     .clock-label { color: var(--muted); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
     #clock { font-size: clamp(48px, 13vw, 82px); line-height: 1.12; font-weight: 650; letter-spacing: -.055em; font-variant-numeric: tabular-nums; margin-top: 8px; }
@@ -86,7 +87,7 @@
       .page { width: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
       header { margin: 0; min-height: 20px; }
       .brand { font-size: 10px; }
-      .status { font-size: 9px; }
+      .fullscreen-btn { font-size: 10px; padding: 5px 8px; }
       .clock-wrap { margin: 2px 0 3px; }
       .clock-label { font-size: 9px; }
       #clock { font-size: clamp(42px, 12vw, 58px); margin-top: 2px; }
@@ -124,19 +125,18 @@
 <body>
   <main class="page">
     <header>
-      <div class="brand">FOCUS / MODE</div>
-      <div class="status">One task. Full attention.</div>
+      <div class="brand">FOCUS</div>
+      <button class="fullscreen-btn" id="fullscreenBtn" type="button" aria-label="Toggle fullscreen">⛶ Fullscreen</button>
     </header>
 
     <section class="clock-wrap" aria-label="Current time">
-      <div class="clock-label">Your time, right now</div>
       <div id="clock">--:--:-- --</div>
       <div class="clock-date" id="date"></div>
     </section>
 
     <section class="intro">
       <h1>Remember what steals your time.</h1>
-      <p class="subtitle">Notice the distraction. Let it pass. Return to the work in front of you.</p>
+      <p class="subtitle">Notice it. Let it pass. Get back to work.</p>
     </section>
 
     <section class="list" aria-label="My distractions">
@@ -150,9 +150,9 @@
 
     <section class="reminder">
       <div class="quote">NO PAIN, NO GAIN</div>
-      <div class="quote-note">The future is built by what you do today.</div>
+      <div class="quote-note">Stay consistent.</div>
     </section>
-    <footer>STAY CONSISTENT · KEEP YOUR PROMISE TO YOURSELF</footer>
+    <footer>STAY FOCUSED</footer>
   </main>
 
   <div class="moment" id="moment" aria-live="polite" aria-hidden="true">
@@ -180,6 +180,24 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    // Fullscreen is user-triggered because browsers do not allow automatic fullscreen.
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        fullscreenBtn.textContent = 'Fullscreen unavailable';
+        setTimeout(() => { fullscreenBtn.textContent = '⛶ Fullscreen'; }, 2200);
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fullscreenBtn.textContent = document.fullscreenElement ? '⛶ Exit' : '⛶ Fullscreen';
+    });
 
     // A gentle 7-second visual reset every 25 minutes.
     const quotes = [
