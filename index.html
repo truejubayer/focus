@@ -180,9 +180,28 @@
     updateClock();
     setInterval(updateClock, 1000);
 
+    // Keep the phone screen awake while this page is visible (requires HTTPS).
+    let wakeLock = null;
+    async function keepScreenAwake() {
+      if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+      try {
+        if (!wakeLock || wakeLock.released) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (error) {
+        // The browser may deny the request; retry when the page becomes visible.
+      }
+    }
+    keepScreenAwake();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') keepScreenAwake();
+    });
+
     // Fullscreen is user-triggered because browsers do not allow automatic fullscreen.
     const fullscreenBtn = document.getElementById('fullscreenBtn');
     fullscreenBtn.addEventListener('click', async () => {
+      keepScreenAwake();
       try {
         if (!document.fullscreenElement) {
           await document.documentElement.requestFullscreen();
